@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -47,6 +47,49 @@ function seoPlugin() {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), seoPlugin()],
-})
+// En desarrollo Vite no ejecuta la carpeta api/ (eso lo hace Vercel en producción).
+// Este plugin sirve /api/subscribe localmente con las variables de .env.
+function apiDevPlugin(mode) {
+  return {
+    name: 'kurogane-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = loadEnv(mode, process.cwd(), '')
+      for (const key of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
+        if (env[key] && !process.env[key]) process.env[key] = env[key]
+      }
+
+      server.middlewares.use('/api/subscribe', async (req, res) => {
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        try {
+          req.body = JSON.parse(Buffer.concat(chunks).toString() || '{}')
+        } catch {
+          req.body = {}
+        }
+
+        res.status = (code) => {
+          res.statusCode = code
+          return res
+        }
+        res.json = (data) => {
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify(data))
+          return res
+        }
+
+        try {
+          const { default: handler } = await server.ssrLoadModule('/api/subscribe.js')
+          await handler(req, res)
+        } catch (error) {
+          server.config.logger.error(String(error))
+          res.status(500).json({ message: 'Error interno en el entorno de desarrollo.' })
+        }
+      })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), seoPlugin(), apiDevPlugin(mode)],
+}))
