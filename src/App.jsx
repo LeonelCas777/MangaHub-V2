@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 // ─── CONFIGURACIÓN CENTRAL ───────────────────────────────────────────────────
 // Para usar un número directo reemplazá WA_BASE por "https://wa.me/54911XXXXXXXX"
@@ -188,6 +188,25 @@ const TESTIMONIOS = [
   },
 ];
 
+const CHATS = [
+  {
+    src: "/Testimonios/whatsapp-cliente-1.webp",
+    width: 1166,
+    height: 477,
+    nombre: "Rodrigo",
+    detalle: "Cliente",
+    alt: "Conversación de WhatsApp con Rodrigo: confirma que el pedido llegó perfecto y queda atento al próximo catálogo",
+  },
+  {
+    src: "/Testimonios/whatsapp-cliente-2.webp",
+    width: 1211,
+    height: 753,
+    nombre: "Gabi",
+    detalle: "Cliente de Ecuador · Exportación",
+    alt: "Conversación de WhatsApp con Gabi, cliente de Ecuador, coordinando la salida de su pedido y agradeciendo la atención",
+  },
+];
+
 const FAQS = [
   {
     q: "¿Hacen envíos a todo el país?",
@@ -294,6 +313,83 @@ function FaqItem({ q, a }) {
           <p className="px-7 pb-5 text-sm leading-relaxed text-zinc-200">{a}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ─── CONVERSACIONES DE WHATSAPP ───────────────────────────────────────────────
+function ChatGallery() {
+  const dialogRef = useRef(null);
+  const [active, setActive] = useState(null);
+
+  const open = (chat) => {
+    setActive(chat);
+    dialogRef.current?.showModal();
+  };
+  const close = () => dialogRef.current?.close();
+
+  return (
+    <div className="mt-16">
+      <h3 className="mb-8 text-2xl font-black text-zinc-100 md:text-3xl">
+        Conversaciones reales con nuestros clientes
+      </h3>
+
+      <div className="grid items-start gap-6 md:grid-cols-2">
+        {CHATS.map((chat) => (
+          <figure key={chat.src} className={`${CARD} overflow-hidden transition-all duration-300 hover:border-zinc-700`}>
+            <button
+              type="button"
+              onClick={() => open(chat)}
+              className="block w-full cursor-zoom-in"
+              aria-label={`Ampliar conversación con ${chat.nombre}`}
+            >
+              <img
+                src={chat.src}
+                alt={chat.alt}
+                width={chat.width}
+                height={chat.height}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full"
+              />
+            </button>
+            <figcaption className="flex items-center gap-3 border-t border-zinc-800 px-6 py-4">
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-red-500/20 bg-red-500/10 text-sm font-bold text-red-400" aria-hidden="true">
+                {chat.nombre[0]}
+              </div>
+              <div>
+                <div className="font-semibold text-zinc-100">{chat.nombre}</div>
+                <div className="text-xs text-zinc-300">{chat.detalle}</div>
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        onClose={() => setActive(null)}
+        onClick={(e) => { if (e.target === dialogRef.current) close(); }}
+        aria-label="Conversación ampliada"
+        className="m-auto max-h-[92vh] w-[min(96vw,1100px)] overflow-auto rounded-2xl border border-zinc-700 bg-zinc-950 p-0 text-zinc-100 backdrop:bg-black/80"
+      >
+        {active && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Cerrar"
+              className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900/90 text-xl text-zinc-100 hover:bg-zinc-800"
+            >
+              ×
+            </button>
+            <img src={active.src} alt={active.alt} className="h-auto w-full" />
+            <p className="px-6 py-4 text-sm text-zinc-300">
+              <span className="font-semibold text-zinc-100">{active.nombre}</span> · {active.detalle}
+            </p>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
@@ -836,6 +932,8 @@ export default function App() {
                 </figure>
               ))}
             </div>
+
+            <ChatGallery />
           </div>
         </section>
 
