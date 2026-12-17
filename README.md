@@ -1,16 +1,35 @@
-# React + Vite
+# Kurogane - Landing
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Landing de Kurogane (mayorista de manga). React 19 + Vite + Tailwind 4, con una función serverless (`api/subscribe.js`) que registra emails en Brevo.
 
-Currently, two official plugins are available:
+## Desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # servidor de desarrollo
+npm run lint     # ESLint
+npm run build    # build de producción en dist/
+```
 
-## React Compiler
+## Variables de entorno
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Ver `.env.example`. En Vercel configurarlas en *Project Settings → Environment Variables*:
 
-## Expanding the ESLint configuration
+| Variable | Uso |
+| --- | --- |
+| `BREVO_API_KEY` | API key de Brevo (solo servidor) |
+| `BREVO_LIST_ID` | ID numérico de la lista de contactos |
+| `SITE_URL` | (opcional) URL pública; genera canonical, Open Graph, `robots.txt` y `sitemap.xml`. En Vercel se toma de `VERCEL_PROJECT_PRODUCTION_URL` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Estructura
+
+- `src/App.jsx`: toda la página (datos, secciones y componentes).
+- `api/subscribe.js`: alta de suscriptores (honeypot, límite por IP, validación de origen).
+- `public/`: imágenes (WebP), íconos, manifest y `privacidad.html`.
+- `vercel.json`: headers de seguridad y caché.
+
+## Pendientes de contenido
+
+- Reemplazar `WA_BASE` en `src/App.jsx` por `https://wa.me/<número>` si se quiere un enlace directo.
+- Revisar la política de privacidad (`public/privacidad.html`) con asesoría legal y agregar datos fiscales/de contacto.
+- Confirmar que los testimonios, las cifras ("+2500 títulos", "menos de 24hs") y el uso de la marca IVREA sean verificables.

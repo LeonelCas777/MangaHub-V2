@@ -1,7 +1,50 @@
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Límite de intentos por IP (en memoria: protege dentro de una misma instancia
+// serverless. Para un límite global usar Upstash/Vercel KV o Cloudflare Turnstile).
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
+const attempts = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+
+  if (attempts.size > 5000) {
+    for (const [key, entry] of attempts) {
+      if (now - entry.start > WINDOW_MS) attempts.delete(key);
+    }
+  }
+
+  const entry = attempts.get(ip);
+  if (!entry || now - entry.start > WINDOW_MS) {
+    attempts.set(ip, { start: now, count: 1 });
+    return false;
+  }
+
+  entry.count += 1;
+  return entry.count > MAX_ATTEMPTS;
+}
+
+function getClientIp(req) {
+  const forwarded = req.headers["x-forwarded-for"];
+  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  return (raw || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+}
+
+// Acepta solicitudes que vengan del propio sitio (o sin Origin, p. ej. herramientas de prueba).
+function isSameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === req.headers.host;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({
@@ -9,10 +52,30 @@ export default async function handler(req, res) {
     });
   }
 
+  if (!isSameOrigin(req)) {
+    return res.status(403).json({
+      message: "Solicitud no permitida.",
+    });
+  }
+
+  if (isRateLimited(getClientIp(req))) {
+    res.setHeader("Retry-After", String(WINDOW_MS / 1000));
+    return res.status(429).json({
+      message: "Demasiados intentos. Probá nuevamente en unos minutos.",
+    });
+  }
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+
+  // Honeypot: los bots completan este campo oculto; respondemos "ok" sin registrar nada.
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return res.status(200).json({
+      message: "Email registrado correctamente.",
+    });
+  }
+
   const email =
-    typeof req.body?.email === "string"
-      ? req.body.email.trim().toLowerCase()
-      : "";
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
 
   if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
     return res.status(400).json({
@@ -31,26 +94,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    const brevoResponse = await fetch(
-      "https://api.brevo.com/v3/contacts",
-      {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          "api-key": apiKey,
-        },
-        body: JSON.stringify({
-          email,
-          listIds: [listId],
-          updateEnabled: true,
-        }),
-      }
-    );
+    const brevoResponse = await fetch("https://api.brevo.com/v3/contacts", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify({
+        email,
+        listIds: [listId],
+        updateEnabled: true,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
 
     if (!brevoResponse.ok) {
-      const details = await brevoResponse.text();
-      console.error("Brevo rechazó el registro:", brevoResponse.status, details);
+      // Se registra solo el estado: el cuerpo de la respuesta puede contener el email.
+      console.error("Brevo rechazó el registro. Estado:", brevoResponse.status);
 
       return res.status(502).json({
         message: "No pudimos registrar tu email. Intentá nuevamente más tarde.",
@@ -61,7 +122,7 @@ export default async function handler(req, res) {
       message: "Email registrado correctamente.",
     });
   } catch (error) {
-    console.error("Error al conectar con Brevo:", error);
+    console.error("Error al conectar con Brevo:", error?.name || "desconocido");
 
     return res.status(502).json({
       message: "No pudimos conectar con el servicio. Intentá nuevamente más tarde.",
