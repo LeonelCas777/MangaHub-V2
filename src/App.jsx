@@ -190,14 +190,6 @@ const TESTIMONIOS = [
 
 const CHATS = [
   {
-    src: "/Testimonios/whatsapp-cliente-1.webp",
-    width: 1166,
-    height: 477,
-    nombre: "Rodrigo",
-    detalle: "Cliente",
-    alt: "Conversación de WhatsApp con Rodrigo: confirma que el pedido llegó perfecto y queda atento al próximo catálogo",
-  },
-  {
     src: "/Testimonios/whatsapp-cliente-2.webp",
     width: 1211,
     height: 753,
@@ -338,11 +330,7 @@ function ChatGallery() {
 
   return (
     <div className="mt-16">
-      <h3 className="mb-8 text-2xl font-black text-zinc-100 md:text-3xl">
-        Conversaciones reales con nuestros clientes
-      </h3>
-
-      <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-6 md:grid-cols-2">
         {CHATS.map((chat) => (
           <figure key={chat.src} className={`${CARD} overflow-hidden transition-all duration-300 hover:border-zinc-700`}>
             <button
