@@ -210,19 +210,31 @@ const CHATS = [
 const FAQS = [
   {
     q: "¿Cuál es el pedido mínimo?",
-    a: "El pedido mínimo es de 50 unidades para compras en Argentina y de 200 unidades para compras desde el exterior. Escribinos y te asesoramos sobre qué títulos conviene elegir según el tipo de negocio que querés armar.",
+    a: "El pedido mínimo es de 50 unidades para compras en Argentina y de 200 unidades para compras desde el exterior. Podés combinar los más de 3000 títulos del catálogo de la editorial para armar tu pedido. Escribinos y te asesoramos sobre qué títulos conviene elegir según el tipo de negocio que querés armar.",
   },
   {
     q: "¿Cómo son los precios mayoristas?",
     a: "Trabajamos con un descuento sobre el PVP (precio de venta al público) que te deja un margen real para revender. Es un descuento importante, pensado para que tu negocio sea rentable. Te enviamos la lista de precios actualizada cuando nos contactás por WhatsApp.",
   },
   {
-    q: "¿Los mangas son originales?",
-    a: "Sí. Somos distribuidores oficiales de mangas IVREA, con ediciones originales y lanzamientos que se actualizan cada semana.",
+    q: "¿Con qué editorial trabajan? ¿Los mangas son originales?",
+    a: "Trabajamos exclusivamente con IVREA, de la que somos distribuidores oficiales. Todos los mangas son ediciones originales y el catálogo, con más de 3000 títulos, se actualiza cada semana.",
+  },
+  {
+    q: "¿Cómo me doy de alta como cliente?",
+    a: "Tenés que completar un formulario en Excel con los datos de tu negocio o emprendimiento. Escribinos por WhatsApp y te indicamos cómo hacerlo.",
   },
   {
     q: "¿Hacen envíos a todo el país y al exterior?",
-    a: "Sí. Enviamos a todo el territorio nacional con correo y transportes, y también trabajamos con clientes del exterior. Los pedidos se despachan en 7 días hábiles desde la confirmación del pago. Consultanos por WhatsApp para coordinar el envío a tu localidad o país.",
+    a: "Sí. Enviamos a todo el territorio nacional con correo y transportes, y también trabajamos con clientes del exterior. Nosotros gestionamos el envío y el costo lo abona el cliente. Los pedidos se despachan en 7 días hábiles desde la confirmación del pago.",
+  },
+  {
+    q: "¿Puedo hacer el seguimiento de mi pedido?",
+    a: "Sí. Según el medio de envío que se utilice, recibís un código para seguir tu pedido.",
+  },
+  {
+    q: "¿Qué pasa si un tomo llega dañado o con algún error?",
+    a: "Escribinos y contanos el caso. Revisamos el estado del tomo y, si se trata de un error de producción, gestionamos el reemplazo.",
   },
   {
     q: "¿Cómo se realizan los pagos?",
@@ -661,7 +673,7 @@ export default function App() {
               {/* Stats */}
               <div className="mt-14 grid grid-cols-3 gap-5 border-t border-zinc-900 pt-8">
                 <div>
-                  <div className="text-3xl font-black">+2500</div>
+                  <div className="text-3xl font-black">+3000</div>
                   <div className="mt-1 text-sm text-zinc-300">Títulos disponibles</div>
                 </div>
                 <div>
