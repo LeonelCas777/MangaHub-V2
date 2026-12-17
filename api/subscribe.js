@@ -42,6 +42,11 @@ function isSameOrigin(req) {
   }
 }
 
+function getSiteUrl() {
+  const raw = process.env.SITE_URL || "https://kuroganestore.com";
+  return (raw.startsWith("http") ? raw : `https://${raw}`).replace(/\/+$/, "");
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -93,21 +98,42 @@ export default async function handler(req, res) {
     });
   }
 
+  // Doble opt-in: Brevo envía un correo de confirmación y recién agrega el
+  // contacto a la lista cuando hace clic en el enlace.
+  const templateId = Number(process.env.BREVO_DOI_TEMPLATE_ID);
+  const useDoubleOptIn = Number.isInteger(templateId) && templateId > 0;
+
+  if (!useDoubleOptIn) {
+    console.warn(
+      "BREVO_DOI_TEMPLATE_ID no configurado: el alta se hace SIN confirmación por correo."
+    );
+  }
+
   try {
-    const brevoResponse = await fetch("https://api.brevo.com/v3/contacts", {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        "api-key": apiKey,
-      },
-      body: JSON.stringify({
-        email,
-        listIds: [listId],
-        updateEnabled: true,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
+    const brevoResponse = await fetch(
+      useDoubleOptIn
+        ? "https://api.brevo.com/v3/contacts/doubleOptinConfirmation"
+        : "https://api.brevo.com/v3/contacts",
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          "api-key": apiKey,
+        },
+        body: JSON.stringify(
+          useDoubleOptIn
+            ? {
+                email,
+                includeListIds: [listId],
+                templateId,
+                redirectionUrl: getSiteUrl() + "/confirmado.html",
+              }
+            : { email, listIds: [listId], updateEnabled: true }
+        ),
+        signal: AbortSignal.timeout(8000),
+      }
+    );
 
     if (!brevoResponse.ok) {
       // Se registra solo el estado: el cuerpo de la respuesta puede contener el email.
@@ -119,7 +145,10 @@ export default async function handler(req, res) {
     }
 
     return res.status(200).json({
-      message: "Email registrado correctamente.",
+      message: useDoubleOptIn
+        ? "Te enviamos un correo para confirmar tu suscripción. Revisá tu bandeja de entrada y la carpeta de spam."
+        : "Email registrado correctamente.",
+      pendingConfirmation: useDoubleOptIn,
     });
   } catch (error) {
     console.error("Error al conectar con Brevo:", error?.name || "desconocido");

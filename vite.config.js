@@ -2,11 +2,9 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// URL pública del sitio. Se toma de SITE_URL o, en Vercel, del dominio de producción.
-const rawSite = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || ''
-const SITE_URL = rawSite
-  ? (rawSite.startsWith('http') ? rawSite : `https://${rawSite}`).replace(/\/+$/, '')
-  : ''
+// URL pública del sitio (SITE_URL, o el dominio de producción por defecto).
+const rawSite = process.env.SITE_URL || 'https://kuroganestore.com'
+const SITE_URL = (rawSite.startsWith('http') ? rawSite : `https://${rawSite}`).replace(/\/+$/, '')
 
 // Inyecta canonical/og:url/og:image absolutos y genera robots.txt + sitemap.xml
 // únicamente si se conoce la URL pública (las redes sociales exigen URLs absolutas).
@@ -55,7 +53,7 @@ function apiDevPlugin(mode) {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(mode, process.cwd(), '')
-      for (const key of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
+      for (const key of ['BREVO_API_KEY', 'BREVO_LIST_ID', 'BREVO_DOI_TEMPLATE_ID', 'SITE_URL']) {
         if (env[key] && !process.env[key]) process.env[key] = env[key]
       }
 

@@ -356,6 +356,7 @@ function NewsletterForm() {
   const [website, setWebsite] = useState(""); // honeypot anti-bots
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -377,7 +378,8 @@ function NewsletterForm() {
       }
 
       setStatus("success");
-      setMessage("¡Listo! Tu email quedó registrado para recibir novedades.");
+      setPending(Boolean(data.pendingConfirmation));
+      setMessage(data.message || "¡Listo! Tu email quedó registrado para recibir novedades.");
       setEmail("");
     } catch (error) {
       setStatus("error");
@@ -424,7 +426,7 @@ function NewsletterForm() {
         disabled={disabled}
         className="rounded-xl bg-red-600 px-7 py-4 font-bold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {status === "loading" ? "Enviando..." : status === "success" ? "Suscripto" : "Quiero recibir novedades"}
+        {status === "loading" ? "Enviando..." : status === "success" ? (pending ? "Revisá tu correo" : "Suscripto") : "Quiero recibir novedades"}
       </button>
       {message && (
         <p role="status" aria-live="polite" className={`sm:col-span-2 text-sm ${status === "success" ? "text-green-400" : "text-red-400"}`}>

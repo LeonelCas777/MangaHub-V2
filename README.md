@@ -19,7 +19,8 @@ Ver `.env.example`. En Vercel configurarlas en *Project Settings → Environment
 | --- | --- |
 | `BREVO_API_KEY` | API key de Brevo (solo servidor) |
 | `BREVO_LIST_ID` | ID numérico de la lista de contactos |
-| `SITE_URL` | (opcional) URL pública; genera canonical, Open Graph, `robots.txt` y `sitemap.xml`. En Vercel se toma de `VERCEL_PROJECT_PRODUCTION_URL` |
+| `BREVO_DOI_TEMPLATE_ID` | ID de la plantilla de confirmación (doble opt-in). Sin esto, el alta es directa |
+| `SITE_URL` | (opcional) URL pública; por defecto `https://kuroganestore.com`. Genera canonical, Open Graph, `robots.txt`, `sitemap.xml` y la redirección tras confirmar |
 
 ## Estructura
 
