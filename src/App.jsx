@@ -209,16 +209,20 @@ const CHATS = [
 
 const FAQS = [
   {
-    q: "¿Hacen envíos a todo el país?",
-    a: "Sí. Trabajamos con correo y transportes que llegan a todo el territorio nacional. Los pedidos se despachan en 7 días hábiles desde la confirmación del pago.",
-  },
-  {
     q: "¿Cuál es el pedido mínimo?",
-    a: "Tenemos opciones para emprendedores que arrancan y para negocios más consolidados. Escribinos y te asesoramos según tu escala y el tipo de negocio que querés armar.",
+    a: "El pedido mínimo es de 50 unidades para compras en Argentina y de 200 unidades para compras desde el exterior. Escribinos y te asesoramos sobre qué títulos conviene elegir según el tipo de negocio que querés armar.",
   },
   {
     q: "¿Cómo son los precios mayoristas?",
-    a: "Los precios dependen del volumen del pedido. A mayor cantidad, mejores condiciones. Te enviamos una lista de precios actualizada cuando nos contactás por WhatsApp.",
+    a: "Trabajamos con un descuento sobre el PVP (precio de venta al público) que te deja un margen real para revender. Es un descuento importante, pensado para que tu negocio sea rentable. Te enviamos la lista de precios actualizada cuando nos contactás por WhatsApp.",
+  },
+  {
+    q: "¿Los mangas son originales?",
+    a: "Sí. Somos distribuidores oficiales de mangas IVREA, con ediciones originales y lanzamientos que se actualizan cada semana.",
+  },
+  {
+    q: "¿Hacen envíos a todo el país y al exterior?",
+    a: "Sí. Enviamos a todo el territorio nacional con correo y transportes, y también trabajamos con clientes del exterior. Los pedidos se despachan en 7 días hábiles desde la confirmación del pago. Consultanos por WhatsApp para coordinar el envío a tu localidad o país.",
   },
   {
     q: "¿Cómo se realizan los pagos?",
