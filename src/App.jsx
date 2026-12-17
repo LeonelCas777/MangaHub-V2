@@ -205,6 +205,14 @@ const CHATS = [
     detalle: "Cliente de Ecuador · Exportación",
     alt: "Conversación de WhatsApp con Gabi, cliente de Ecuador, coordinando la salida de su pedido y agradeciendo la atención",
   },
+  {
+    src: "/Testimonios/whatsapp-cliente-3.webp",
+    width: 1235,
+    height: 767,
+    nombre: "Russell",
+    detalle: "Cliente de Ushuaia · Envío por expreso",
+    alt: "Conversación de WhatsApp con Russell, cliente de Ushuaia, que envió el comprobante de transferencia de su pedido; se le confirma la disponibilidad y el envío",
+  },
 ];
 
 const FAQS = [
@@ -334,7 +342,7 @@ function ChatGallery() {
         Conversaciones reales con nuestros clientes
       </h3>
 
-      <div className="grid items-start gap-6 md:grid-cols-2">
+      <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         {CHATS.map((chat) => (
           <figure key={chat.src} className={`${CARD} overflow-hidden transition-all duration-300 hover:border-zinc-700`}>
             <button
