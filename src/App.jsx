@@ -194,7 +194,7 @@ const CHATS = [
     width: 1211,
     height: 753,
     nombre: "Gabi",
-    detalle: "Cliente de Ecuador · Exportación",
+    detalle: "Cliente de Ecuador",
     alt: "Conversación de WhatsApp con Gabi, cliente de Ecuador, coordinando la salida de su pedido y agradeciendo la atención",
   },
   {
@@ -202,7 +202,7 @@ const CHATS = [
     width: 1235,
     height: 767,
     nombre: "Russell",
-    detalle: "Cliente de Ushuaia · Envío por expreso",
+    detalle: "Cliente de Ushuaia",
     alt: "Conversación de WhatsApp con Russell, cliente de Ushuaia, que envió el comprobante de transferencia de su pedido; se le confirma la disponibilidad y el envío",
   },
 ];
